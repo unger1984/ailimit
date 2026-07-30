@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 export const REPO = "unger1984/ailimit";
 
 const CHECK_CACHE = "/tmp/ailimit-latest-version.json";
@@ -96,13 +96,24 @@ function assetName(): string {
   return `ailimit-${os}-${process.arch}${process.platform === "win32" ? ".exe" : ""}`;
 }
 
+/**
+ * Compiled binaries are 60–90 MB; on throttled connections the download
+ * can take several minutes, so this cap is only a guard against stalls.
+ */
+const DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
+
 async function download(url: string): Promise<Buffer> {
-  const res = await fetch(url, {
-    headers: { "User-Agent": "ailimit" },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!res.ok) throw new Error(`download failed (${res.status}): ${url}`);
-  return Buffer.from(await res.arrayBuffer());
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "ailimit" },
+      signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`download failed (${res.status}): ${url}`);
+    return Buffer.from(await res.arrayBuffer());
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith("download failed")) throw err;
+    throw new Error("download failed: slow or unstable connection to GitHub — try again");
+  }
 }
 
 /** Verify data against the asset's line in checksums.txt; skip when unavailable. */
@@ -138,6 +149,7 @@ export async function selfUpdate(): Promise<string> {
 
   const baseUrl = `https://github.com/${REPO}/releases/download/${tag}`;
   const asset = assetName();
+  console.log(`downloading ${asset} (${tag}) — up to ~90 MB, can take a while on slow connections…`);
   const data = await download(`${baseUrl}/${asset}`);
   await verifyChecksum(baseUrl, asset, data);
 
