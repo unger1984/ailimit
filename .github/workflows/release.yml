@@ -23,6 +23,7 @@ jobs:
           - { os: ubuntu-latest, target: bun-linux-x64, asset: ailimit-linux-x64 }
           - { os: ubuntu-24.04-arm, target: bun-linux-arm64, asset: ailimit-linux-arm64 }
           - { os: windows-latest, target: bun-windows-x64, asset: ailimit-windows-x64.exe }
+          - { os: windows-11-arm, target: bun-windows-arm64, asset: ailimit-windows-arm64.exe }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

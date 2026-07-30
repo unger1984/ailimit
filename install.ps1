@@ -21,6 +21,7 @@ $InstallDir = if ($env:AILIMIT_INSTALL_DIR) {
 $Arch = $env:PROCESSOR_ARCHITECTURE
 switch ($Arch) {
   "AMD64" { $Asset = "ailimit-windows-x64.exe" }
+  "ARM64" { $Asset = "ailimit-windows-arm64.exe" }
   default { throw "unsupported architecture: $Arch" }
 }
 
