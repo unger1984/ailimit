@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { compareSemver, VERSION } from "../src/core/version.ts";
+import { availableUpdate, compareSemver, VERSION } from "../src/core/version.ts";
 
 describe("compareSemver", () => {
   test("equal versions", () => {
@@ -30,5 +30,12 @@ describe("VERSION", () => {
       version: string;
     };
     expect(VERSION).toBe(pkg.version);
+  });
+});
+
+describe("availableUpdate", () => {
+  test("sync and never throws, whatever the cache holds", () => {
+    const tag = availableUpdate();
+    expect(tag === null || typeof tag === "string").toBe(true);
   });
 });

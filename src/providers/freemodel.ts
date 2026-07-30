@@ -102,14 +102,16 @@ export default {
     const w5 = d?.window5h;
     if (w5?.usedCents != null) {
       const limit = Number(w5.limitCents);
-      const pct = limit > 0 ? Math.floor((Number(w5.usedCents) * 100) / limit) : 0;
+      const used = Number(w5.usedCents);
+      const pct = limit > 0 && Number.isFinite(used) ? Math.floor((used * 100) / limit) : 0;
       parts.push(windowPart("5h", pct, fmtResetEpoch(w5.resetsAt), layout));
     }
 
     const w7 = d?.windowWeek;
     if (w7?.usedCents != null) {
       const limit = Number(w7.limitCents);
-      const pct = limit > 0 ? Math.floor((Number(w7.usedCents) * 100) / limit) : 0;
+      const used = Number(w7.usedCents);
+      const pct = limit > 0 && Number.isFinite(used) ? Math.floor((used * 100) / limit) : 0;
       parts.push(windowPart("7d", pct, fmtResetEpoch(w7.resetsAt), layout));
     }
 

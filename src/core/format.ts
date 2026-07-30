@@ -49,9 +49,9 @@ export function makeBar(pct: number, width = 5): string {
   return color + "▰".repeat(filled) + DIM + "▱".repeat(width - filled) + RST;
 }
 
-/** Floor-based percent of used/limit; null when the limit is unknown. */
+/** Floor-based percent of used/limit; null when used or limit is unknown. */
 export function pctOf(used: number, limit: number): number | null {
-  if (!(limit > 0)) return null;
+  if (!Number.isFinite(used) || !(limit > 0)) return null;
   return Math.floor((used * 100) / limit);
 }
 

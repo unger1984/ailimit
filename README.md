@@ -90,7 +90,7 @@ From source, replace `ailimit` with `bun src/main.ts`.
 
 ## Updating
 
-The panel checks GitHub for a newer release in the background (at most once every 6 hours, cached in `/tmp`). When one exists, the title shows a hint: `AILimit · 14:32:07 · update v0.2.0 → run: ailimit update`.
+On every startup — the loop and `--once` alike — the panel checks GitHub for a newer release (at most once every 6 hours, cached in `/tmp`; network failures are silent). When one exists, the title shows a hint: `AILimit · 14:32:07 · update v0.2.0 → run: ailimit update`.
 
 - `ailimit update` downloads the latest release, verifies its SHA-256 checksum, and replaces the binary in place. On Windows the swap is applied when the process exits.
 - Or re-run the installer one-liner from [Install](#install) — it always fetches the latest release.

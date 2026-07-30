@@ -71,7 +71,9 @@ export default {
     for (const name of ["primary_window", "secondary_window"] as const) {
       const w = d?.rate_limit?.[name];
       if (w?.used_percent == null) continue;
-      const pct = Math.floor(Number(w.used_percent));
+      const raw = Number(w.used_percent);
+      if (!Number.isFinite(raw)) continue;
+      const pct = Math.floor(raw);
       const label = windowLabel(Number(w.limit_window_seconds));
       const reset = fmtResetEpoch(w.reset_at);
       parts.push(windowPart(label, pct, reset, layout));

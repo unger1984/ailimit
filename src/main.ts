@@ -9,6 +9,10 @@
  *   bun src/main.ts --version print the version and exit
  *   bun src/main.ts update    download the latest release and replace the binary
  *
+ * On startup (loop and --once) the panel checks GitHub for a newer release
+ * in the background (cached 6 h) and shows a hint in the title when one
+ * exists; any network failure is silent.
+ *
  * In the loop: Ctrl+O — refresh now, Ctrl+C — quit.
  */
 
@@ -69,12 +73,17 @@ async function main(): Promise<void> {
   }
 
   if (args.includes("--once") || args.includes("-1")) {
-    await refreshAll(
-      active.map((a) => a.provider),
-      (p) => active.find((a) => a.provider === p)?.options ?? { enabled: true },
-      undefined,
-      0,
-    );
+    // The release check rides along with provider fetches: no extra latency,
+    // and refreshUpdateCheck never throws when the network is down.
+    await Promise.all([
+      refreshAll(
+        active.map((a) => a.provider),
+        (p) => active.find((a) => a.provider === p)?.options ?? { enabled: true },
+        undefined,
+        0,
+      ),
+      refreshUpdateCheck(),
+    ]);
     const rows = buildFrame(config, active, resolveLayout(config, terminalColumns()), new Date());
     process.stdout.write(rows.join("\n") + "\n");
     return;

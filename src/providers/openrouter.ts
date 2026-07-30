@@ -70,7 +70,8 @@ export default {
   view(data: unknown, _layout: "horizontal" | "vertical"): string[] {
     const d = data as { data?: { total_credits?: number; total_usage?: number } };
     const total = Number(d?.data?.total_credits ?? 0);
-    const used = Number(d?.data?.total_usage ?? 0);
+    const rawUsed = Number(d?.data?.total_usage ?? 0);
+    const used = Number.isFinite(rawUsed) ? rawUsed : 0;
     const rem = total - used;
     const abs = Math.abs(rem);
     const text = UI.balancePrefix + (rem < 0 ? `-$${abs.toFixed(2)}` : `$${abs.toFixed(2)}`);

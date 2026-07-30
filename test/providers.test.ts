@@ -111,5 +111,33 @@ describe("provider view tolerates empty or garbage data", () => {
       const result = provider.view(garbage, "horizontal");
       expect(Array.isArray(result)).toBe(true);
     });
+
+    test(`${provider.key} view on garbage never renders NaN`, () => {
+      for (const layout of ["vertical", "horizontal"] as const) {
+        const text = provider.view(garbage, layout).map(stripAnsi).join(" ");
+        expect(text).not.toContain("NaN");
+      }
+    });
+  }
+});
+
+describe("provider views never render NaN on partial window data", () => {
+  const cases: Array<[string, (typeof claude)["view"], unknown]> = [
+    // 5h window right after reset: detail present but `used` missing.
+    ["kimi", kimi.view, { limits: [{ window: { duration: 300, timeUnit: "TIME_UNIT_MINUTE" }, detail: { limit: 100, resetTime: "2026-07-30T18:00:00Z" } }] }],
+    ["kimi", kimi.view, { totalQuota: { limit: 1000, remaining: "soon" } }],
+    ["claude", claude.view, { five_hour: { utilization: "n/a", resets_at: "2026-07-30T18:00:00Z" } }],
+    ["codex", codex.view, { rate_limit: { primary_window: { used_percent: "n/a", limit_window_seconds: 18000, reset_at: 1753977600 } } }],
+    ["freemodel", freemodel.view, { window5h: { usedCents: "n/a", limitCents: 500, resetsAt: 1753977600 } }],
+    ["openrouter", openrouter.view, { data: { total_credits: 10, total_usage: "n/a" } }],
+  ];
+
+  for (const [key, view, data] of cases) {
+    test(key, () => {
+      for (const layout of ["vertical", "horizontal"] as const) {
+        const text = view(data, layout).map(stripAnsi).join(" ");
+        expect(text).not.toContain("NaN");
+      }
+    });
   }
 });

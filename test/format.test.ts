@@ -80,6 +80,10 @@ describe("pctOf", () => {
     expect(pctOf(5, 0)).toBeNull();
     expect(pctOf(5, -1)).toBeNull();
   });
+  test("null when used is not finite (window just reset)", () => {
+    expect(pctOf(NaN, 100)).toBeNull();
+    expect(pctOf(Infinity, 100)).toBeNull();
+  });
 });
 
 describe("fmtTokens", () => {

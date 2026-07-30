@@ -1,6 +1,6 @@
 {
   "name": "ailimit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "All your LLM provider limits in one terminal panel — Claude, Codex, Kimi, OpenRouter and more",
   "license": "MIT",
   "type": "module",
