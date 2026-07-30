@@ -1,0 +1,105 @@
+# ailimit example configuration.
+# Copy to ~/.config/ailimit/config.toml or ./ailimit.toml and edit.
+
+# Seconds between automatic refreshes. Minimum 15.
+# Each provider can override this with its own interval.
+interval = 60
+
+# Layout: "auto", "horizontal", or "vertical".
+# "auto" uses horizontal when terminal width is at least layout_h_min.
+layout = "auto"
+
+# Terminal-width threshold for "auto" horizontal layout.
+layout_h_min = 90
+
+# Providers to show, in order. A provider not listed here is never rendered,
+# even if enabled below.
+order = ["codex", "claude", "kimi", "freemodel", "anymodel", "openrouter"]
+
+# Provider sections: enabled + header color + optional interval override
+# (seconds, overrides the global one) + credential-source overrides.
+# color: a name — gold, red, orange, yellow, green, teal, cyan, blue,
+# purple, pink, gray, white — or a custom "R;G;B" (empty = bold white).
+# Commented-out keys show the built-in defaults.
+
+# --- Claude ---------------------------------------------------------------
+# Anthropic 5h / 7d usage windows for your Claude Code login.
+# Needs the OAuth access token created when you log in with the claude CLI.
+# Token lookup order:
+#   1. macOS Keychain item "Claude Code-credentials" (when use_keychain is
+#      true — the default; macOS only, failures fall through silently).
+#   2. JSON file credentials_file, field claudeAiOauth.accessToken.
+# On Linux set use_keychain = false to skip the Keychain attempt.
+[providers.claude]
+enabled = true
+color = "gold"
+# interval = 120
+# use_keychain = true
+# credentials_file = "~/.claude/.credentials.json"
+
+# --- Kimi -----------------------------------------------------------------
+# Kimi 5h / 7d / monthly usage windows.
+# Token lookup order:
+#   1. First non-empty environment variable from env_keys.
+#   2. JSON file credentials_file, field access_token. Its expires_at is
+#      checked — log in again in Kimi CLI when it reports "token expired".
+# The API base is base_url; when unset, the KIMI_BASE_URL environment
+# variable is used, then the built-in default.
+[providers.kimi]
+enabled = true
+color = "blue"
+# interval = 120
+# env_keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "KIMI_API_KEY"]
+# credentials_file = "~/.kimi-code/credentials/kimi-code.json"
+# base_url = "https://api.kimi.com/coding/v1"
+
+# --- FreeModel ------------------------------------------------------------
+# FreeModel 5h / 7d usage windows.
+# Needs a session cookie: session_file must contain a line
+#   FREEMODEL_SESSION=<cookie value>
+# which is sent as the bm_session cookie to usage_url.
+# Refresh the cookie with: bash ~/.claude/fm-cookie.sh
+[providers.freemodel]
+enabled = true
+color = "green"
+# interval = 120
+# session_file = "~/.claude/freemodel-session.env"
+# usage_url = "https://freemodel.dev/api/usage"
+
+# --- AnyModel -------------------------------------------------------------
+# Remaining AnyModel token balance.
+# API key lookup order:
+#   1. Environment variable named by env_key.
+#   2. models_yml: the "apiKey:" line inside the "  anymodel:" section.
+[providers.anymodel]
+enabled = true
+color = "pink"
+# interval = 120
+# env_key = "ANYMODEL_API_KEY"
+# models_yml = "~/.omp/agent/models.yml"
+# balance_url = "https://anymodel.org/v1/balance"
+
+# --- Codex ----------------------------------------------------------------
+# Usage windows returned by the ChatGPT backend.
+# Needs auth_file: the JSON written by codex on login, fields
+# tokens.access_token and tokens.account_id. When the panel reports
+# "token expired", run codex again to refresh the login.
+[providers.codex]
+enabled = true
+color = "purple"
+# interval = 120
+# auth_file = "~/.codex/auth.json"
+# usage_url = "https://chatgpt.com/backend-api/wham/usage"
+
+# --- OpenRouter -----------------------------------------------------------
+# Remaining OpenRouter credit in USD.
+# API key lookup order:
+#   1. Environment variable named by env_key.
+#   2. SQLite database db_file (OMP agent.db), table auth_credentials.
+[providers.openrouter]
+enabled = true
+color = "teal"
+# interval = 120
+# env_key = "OPENROUTER_API_KEY"
+# db_file = "~/.omp/agent/agent.db"
+# credits_url = "https://openrouter.ai/api/v1/credits"

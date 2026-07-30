@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag name for the release (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: bun-darwin-arm64, asset: ailimit-darwin-arm64 }
+          - { os: macos-13, target: bun-darwin-x64, asset: ailimit-darwin-x64 }
+          - { os: ubuntu-latest, target: bun-linux-x64, asset: ailimit-linux-x64 }
+          - { os: ubuntu-24.04-arm, target: bun-linux-arm64, asset: ailimit-linux-arm64 }
+          - { os: windows-latest, target: bun-windows-x64, asset: ailimit-windows-x64.exe }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Stamp version from tag
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          bun -e 'const fs=require("node:fs");const v=process.env.TAG.replace(/^v/,"");
+          const vs="./src/core/version.ts";
+          fs.writeFileSync(vs,fs.readFileSync(vs,"utf8").replace(/export const VERSION = "[^"]*"/,`export const VERSION = "${v}"`));
+          const pj="./package.json";const p=JSON.parse(fs.readFileSync(pj,"utf8"));
+          p.version=v;fs.writeFileSync(pj,JSON.stringify(p,null,2)+"\n");
+          console.log("stamped",v)'
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bun build --compile --minify --target=${{ matrix.target }} --outfile dist/${{ matrix.asset }} src/main.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ailimit-*
+          path: dist
+          merge-multiple: true
+      - name: Compute checksums
+        working-directory: dist
+        run: sha256sum ailimit-* > checksums.txt
+      - name: Determine tag
+        id: tag
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          files: dist/*
+          generate_release_notes: true

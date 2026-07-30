@@ -1,0 +1,43 @@
+name: Provider request
+description: Suggest a new LLM provider for ailimit
+title: "[provider] "
+labels: [provider-request]
+body:
+  - type: input
+    id: service_name
+    attributes:
+      label: Service name
+      description: Name of the provider or service.
+    validations:
+      required: true
+  - type: input
+    id: service_url
+    attributes:
+      label: Service URL
+      description: Link to the service homepage.
+    validations:
+      required: true
+  - type: input
+    id: api_endpoint
+    attributes:
+      label: API endpoint for usage or balance
+      description: The HTTP endpoint that returns quota, usage, or balance data.
+    validations:
+      required: true
+  - type: textarea
+    id: credentials
+    attributes:
+      label: How are credentials obtained?
+      description: Environment variable, file path, OAuth flow, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: sample_response
+    attributes:
+      label: Sample JSON response
+      description: Anonymized sample of the API response.
+      render: json
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
