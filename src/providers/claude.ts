@@ -84,13 +84,15 @@ export default {
     const parts: string[] = [];
 
     const five = d?.five_hour;
-    if (five?.utilization != null) {
-      parts.push(windowPart("5h", Math.floor(Number(five.utilization)), fmtResetIso(five.resets_at), layout));
+    const pct5 = Number(five?.utilization);
+    if (five?.utilization != null && Number.isFinite(pct5)) {
+      parts.push(windowPart("5h", Math.floor(pct5), fmtResetIso(five.resets_at), layout));
     }
 
     const seven = d?.seven_day;
-    if (seven?.utilization != null) {
-      parts.push(windowPart("7d", Math.floor(Number(seven.utilization)), fmtResetIso(seven.resets_at), layout));
+    const pct7 = Number(seven?.utilization);
+    if (seven?.utilization != null && Number.isFinite(pct7)) {
+      parts.push(windowPart("7d", Math.floor(pct7), fmtResetIso(seven.resets_at), layout));
     }
 
     return layout === "horizontal" ? [parts.join("")] : parts;

@@ -5,8 +5,9 @@
  * before compiling, so released binaries always report their tag; keep it
  * in sync with package.json (a test enforces this).
  *
- * The panel checks GitHub for a newer release in the background (at most
- * once every 6 h, cached in /tmp) and shows a hint in the title;
+ * The panel checks GitHub for a newer release on startup — the loop and
+ * --once alike (at most once every 6 h, cached in /tmp; network failures
+ * are silent) — and shows a hint in the title;
  * `ailimit update` downloads the latest release and replaces the binary.
  */
 
@@ -14,7 +15,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 export const REPO = "unger1984/ailimit";
 
 const CHECK_CACHE = "/tmp/ailimit-latest-version.json";

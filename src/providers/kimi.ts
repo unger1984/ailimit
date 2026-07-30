@@ -110,8 +110,8 @@ export default {
 
     const tq = d?.totalQuota;
     const limit = Number(tq?.limit);
-    if (limit > 0) {
-      const remaining = Number(tq?.remaining ?? 0);
+    const remaining = Number(tq?.remaining ?? 0);
+    if (limit > 0 && Number.isFinite(remaining)) {
       const pctMo = Math.floor(((limit - remaining) * 100) / limit);
       parts.push(windowPart("mo", pctMo, "", layout));
     }
