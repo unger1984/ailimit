@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [0.1.4] - 2026-08-03
 
+### Added
+
+- `ailimit update` shows live download progress (MB and percent from
+  `Content-Length`) instead of a static note; the one-line note remains
+  when stdout is not a TTY.
+
 ### Fixed
 
 - Kimi 5h/7d windows at 0% are shown again: the API omits `used` when
