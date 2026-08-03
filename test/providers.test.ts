@@ -46,6 +46,26 @@ describe("provider fixtures render without throwing", () => {
     expect(text).toContain("49%");
   });
 
+  test("kimi renders 0% windows when `used` is omitted but `remaining` is set", () => {
+    const data = {
+      limits: [
+        {
+          window: { duration: 300, timeUnit: "TIME_UNIT_MINUTE" },
+          detail: { limit: "100", remaining: "100", resetTime: "2026-08-03T22:10:12Z" },
+        },
+      ],
+      usage: { limit: "100", remaining: "100", resetTime: "2026-08-08T11:10:12Z" },
+    };
+    const text = ["vertical", "horizontal"]
+      .flatMap((layout) => kimi.view(data, layout as "vertical" | "horizontal"))
+      .map(stripAnsi)
+      .join(" ");
+    expect(text).toContain("5h");
+    expect(text).toContain("7d");
+    expect(text).toContain("0%");
+    expect(text).not.toContain("NaN");
+  });
+
   test("freemodel", async () => {
     const data = await loadFixture("freemodel");
     const v = freemodel.view(data, "vertical");

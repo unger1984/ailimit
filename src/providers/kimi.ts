@@ -88,22 +88,31 @@ export default {
     const d = data as {
       limits?: Array<{
         window?: { duration?: number; timeUnit?: string };
-        detail?: { used?: number | string; limit?: number | string; resetTime?: string };
+        detail?: { used?: number | string; limit?: number | string; remaining?: number | string; resetTime?: string };
       }>;
-      usage?: { used?: number | string; limit?: number | string; resetTime?: string };
+      usage?: { used?: number | string; limit?: number | string; remaining?: number | string; resetTime?: string };
       totalQuota?: { limit?: number | string; remaining?: number | string };
     };
     const parts: string[] = [];
 
+    // The API omits `used` when nothing was consumed; fall back to limit - remaining.
+    const usedOf = (w?: { used?: number | string; limit?: number | string; remaining?: number | string }) => {
+      if (w?.used != null) return Number(w.used);
+      const limit = Number(w?.limit);
+      const remaining = Number(w?.remaining);
+      if (Number.isFinite(limit) && Number.isFinite(remaining)) return limit - remaining;
+      return NaN;
+    };
+
     const win5h = d?.limits?.find(
       (x) => x?.window?.duration === 300 && x?.window?.timeUnit === "TIME_UNIT_MINUTE",
     );
-    const pct5 = pctOf(Number(win5h?.detail?.used), Number(win5h?.detail?.limit));
+    const pct5 = pctOf(usedOf(win5h?.detail), Number(win5h?.detail?.limit));
     if (pct5 != null) {
       parts.push(windowPart("5h", pct5, fmtResetIso(win5h?.detail?.resetTime), layout));
     }
 
-    const pct7 = pctOf(Number(d?.usage?.used), Number(d?.usage?.limit));
+    const pct7 = pctOf(usedOf(d?.usage), Number(d?.usage?.limit));
     if (pct7 != null) {
       parts.push(windowPart("7d", pct7, fmtResetIso(d?.usage?.resetTime), layout));
     }

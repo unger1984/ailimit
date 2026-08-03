@@ -4,6 +4,14 @@ All notable changes to ailimit are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-08-03
+
+### Fixed
+
+- Kimi 5h/7d windows at 0% are shown again: the API omits `used` when
+  nothing was consumed, so the windows were hidden instead of rendering
+  `0%`; usage now falls back to `limit - remaining`.
+
 ## [0.1.3] - 2026-07-30
 
 ### Fixed
@@ -53,6 +61,7 @@ uses [Semantic Versioning](https://semver.org/).
   config, horizontal/vertical layouts, background release check, and
   `ailimit update` self-update with SHA-256 verification.
 
+[0.1.4]: https://github.com/unger1984/ailimit/releases/tag/v0.1.4
 [0.1.3]: https://github.com/unger1984/ailimit/releases/tag/v0.1.3
 [0.1.2]: https://github.com/unger1984/ailimit/releases/tag/v0.1.2
 [0.1.1]: https://github.com/unger1984/ailimit/releases/tag/v0.1.1
