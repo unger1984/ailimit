@@ -9,6 +9,7 @@
 import type { Config } from "./config.ts";
 import type { Provider, ProviderOptions } from "../providers/types.ts";
 import { anyLoading, refreshAll } from "./fetch.ts";
+import { refreshUpdateCheck } from "./version.ts";
 import { buildFrame, drawFrame, resolveLayout, terminalColumns, SPINNER_FRAMES } from "./render.ts";
 
 export interface ActiveProvider {
@@ -48,6 +49,8 @@ export async function runLoop(config: Config, active: readonly ActiveProvider[])
     syncSpinner();
   };
   const refresh = async (providers: readonly Provider[]) => {
+    // TTL-throttled (6 h), so a long-running panel still notices new releases.
+    void refreshUpdateCheck();
     await refreshAll(
       providers,
       (p) => active.find((a) => a.provider === p)?.options ?? { enabled: true },
