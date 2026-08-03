@@ -5,9 +5,10 @@
  * before compiling, so released binaries always report their tag; keep it
  * in sync with package.json (a test enforces this).
  *
- * The panel checks GitHub for a newer release on startup — the loop and
- * --once alike (at most once every 6 h, cached in /tmp; network failures
- * are silent) — and shows a hint in the title;
+ * The panel checks GitHub for a newer release on startup and on every
+ * provider refresh — the loop and --once alike (at most once every 6 h,
+ * cached in /tmp; network failures are silent) — and shows a hint in the
+ * title;
  * `ailimit update` downloads the latest release and replaces the binary.
  */
 
