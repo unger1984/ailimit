@@ -103,14 +103,29 @@ function assetName(): string {
  */
 const DOWNLOAD_TIMEOUT_MS = 15 * 60 * 1000;
 
-async function download(url: string): Promise<Buffer> {
+async function download(
+  url: string,
+  onProgress?: (received: number, total: number) => void,
+): Promise<Buffer> {
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "ailimit" },
       signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`download failed (${res.status}): ${url}`);
-    return Buffer.from(await res.arrayBuffer());
+    const total = Number(res.headers.get("content-length")) || 0;
+    if (!onProgress || !res.body) return Buffer.from(await res.arrayBuffer());
+    const reader = res.body.getReader();
+    const chunks: Buffer[] = [];
+    let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+      received += value.length;
+      onProgress(received, total);
+    }
+    return Buffer.concat(chunks);
   } catch (err) {
     if (err instanceof Error && err.message.startsWith("download failed")) throw err;
     throw new Error("download failed: slow or unstable connection to GitHub — try again");
@@ -150,8 +165,31 @@ export async function selfUpdate(): Promise<string> {
 
   const baseUrl = `https://github.com/${REPO}/releases/download/${tag}`;
   const asset = assetName();
-  console.log(`downloading ${asset} (${tag}) — up to ~90 MB, can take a while on slow connections…`);
+  const tty = process.stdout.isTTY;
+  const head = `downloading ${asset} (${tag})`;
+  if (tty) {
+    try {
+      const data = await download(`${baseUrl}/${asset}`, (received, total) => {
+        const mb = (received / 1_000_000).toFixed(1);
+        const line =
+          total > 0
+            ? `${head} — ${mb} MB, ${Math.floor((received * 100) / total)}%`
+            : `${head} — ${mb} MB`;
+        process.stdout.write(`\r${line.padEnd(60)}`);
+      });
+      return await finishUpdate(baseUrl, asset, tag, data);
+    } finally {
+      process.stdout.write("\n");
+    }
+  }
+  console.log(`${head} — up to ~90 MB, can take a while on slow connections…`);
   const data = await download(`${baseUrl}/${asset}`);
+  return finishUpdate(baseUrl, asset, tag, data);
+}
+
+/** Verify, write and swap the downloaded binary; returns the result message. */
+async function finishUpdate(baseUrl: string, asset: string, tag: string, data: Buffer): Promise<string> {
+  const target = process.execPath;
   await verifyChecksum(baseUrl, asset, data);
 
   const tmp = `${target}.new`;
