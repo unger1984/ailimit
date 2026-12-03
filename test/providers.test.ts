@@ -86,8 +86,7 @@ describe("provider fixtures render without throwing", () => {
     expect(v).toEqual(h);
     expect(v.length).toBe(1);
     const text = stripAnsi(v[0]!);
-    expect(text).toContain("remaining");
-    expect(text).toContain("36,2K");
+    expect(text).toBe("remaining 36,2K $0.00");
   });
 
   test("codex", async () => {

@@ -85,6 +85,7 @@ export default {
     if (balance < 5_000_000) color = CORAL;
     else if (balance < 20_000_000) color = GOLD;
 
-    return [color + UI.balancePrefix + fmtTokens(balance) + RST];
+    const dollars = (balance / 1_000_000) * 0.05;
+    return [color + UI.balancePrefix + `${fmtTokens(balance)} $${dollars.toFixed(2)}` + RST];
   },
 } satisfies Provider;

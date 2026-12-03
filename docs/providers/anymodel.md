@@ -2,7 +2,8 @@
 
 ## What it shows
 
-Remaining token balance on anymodel.org. There are no usage windows.
+Remaining token balance on anymodel.org followed by its USD equivalent at $0.05 per million tokens.
+There are no usage windows.
 
 ## Credentials
 

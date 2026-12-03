@@ -4,6 +4,12 @@ All notable changes to ailimit are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## 0.1.5
+
+### Added
+
+- AnyModel shows the USD equivalent next to its remaining token balance.
+
 ## [0.1.4] - 2026-08-03
 
 ### Added
